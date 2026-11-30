@@ -112,6 +112,7 @@ export const reassignTask = async (req: AuthenticatedRequest, res: Response): Pr
   try {
     const { id } = req.params;
     const { employeeId } = req.body;
+    console.log('Reassigning task:', id, 'to employee:', employeeId);
 
     const task = await Task.findById(id);
     if (!task) {
@@ -161,6 +162,7 @@ export const reassignTask = async (req: AuthenticatedRequest, res: Response): Pr
     res.status(STATUS_CODES.INTERNAL_SERVER_ERROR).json({ success: false, message: error.message });
   }
 };
+
 
 export const updateTaskStatus = async (req: AuthenticatedRequest, res: Response): Promise<void> => {
   try {

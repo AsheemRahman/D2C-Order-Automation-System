@@ -6,24 +6,10 @@ import { AppLayout } from '../../components/layout/AppLayout';
 import { api } from '../../lib/api';
 import { Task, User, TaskStatus } from '../../types';
 import { useAuth } from '../../lib/auth-context';
-import {
-  Search,
-  Filter,
-  AlertTriangle,
-  Clock,
-  CheckCircle2,
-  UserCheck,
-  MessageSquare,
-  ChevronLeft,
-  ChevronRight,
-  ExternalLink,
-  Flame,
-  X,
-  Send,
-  AlertOctagon,
-} from 'lucide-react';
+import { Search, UserCheck, MessageSquare, ChevronLeft, ChevronRight, Flame, X, Send, AlertOctagon, } from 'lucide-react';
 import { formatDateSafe } from '../../lib/utils';
 import { toast } from 'sonner';
+
 
 export default function TasksPage() {
   const { user, isManager } = useAuth();
@@ -160,11 +146,10 @@ export default function TasksPage() {
           <div className="flex items-center gap-2">
             <button
               onClick={() => setOverdueOnly(!overdueOnly)}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition ${
-                overdueOnly
-                  ? 'bg-rose-600 text-white border-rose-600 shadow-2xs shadow-rose-600/30'
-                  : 'bg-white text-rose-700 border-rose-200 hover:bg-rose-50'
-              }`}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition ${overdueOnly
+                ? 'bg-rose-600 text-white border-rose-600 shadow-2xs shadow-rose-600/30'
+                : 'bg-white text-rose-700 border-rose-200 hover:bg-rose-50'
+                }`}
             >
               <AlertOctagon className="w-3.5 h-3.5" />
               <span>{overdueOnly ? 'Showing Overdue Only' : 'Filter Overdue SLA'}</span>
@@ -228,7 +213,7 @@ export default function TasksPage() {
               >
                 <option value="all">All Employees</option>
                 {employees.map((e) => (
-                  <option key={e.id} value={e.id}>
+                  <option key={e._id} value={e._id}>
                     {e.name}
                   </option>
                 ))}
@@ -288,9 +273,8 @@ export default function TasksPage() {
                     return (
                       <tr
                         key={task._id}
-                        className={`hover:bg-slate-50/80 transition ${
-                          overdue ? 'bg-rose-50/20' : ''
-                        }`}
+                        className={`hover:bg-slate-50/80 transition ${overdue ? 'bg-rose-50/20' : ''
+                          }`}
                       >
                         <td className="py-3 px-4">
                           <Link
@@ -316,13 +300,12 @@ export default function TasksPage() {
 
                         <td className="py-3 px-4">
                           <span
-                            className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider inline-flex items-center gap-1 ${
-                              task.priority === 'High'
-                                ? 'bg-rose-100 text-rose-700 border border-rose-200'
-                                : task.priority === 'Medium'
+                            className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider inline-flex items-center gap-1 ${task.priority === 'High'
+                              ? 'bg-rose-100 text-rose-700 border border-rose-200'
+                              : task.priority === 'Medium'
                                 ? 'bg-amber-100 text-amber-700 border border-amber-200'
                                 : 'bg-slate-100 text-slate-700 border border-slate-200'
-                            }`}
+                              }`}
                           >
                             {task.priority === 'High' && <Flame className="w-3 h-3 text-rose-500" />}
                             <span>{task.priority}</span>
@@ -354,9 +337,7 @@ export default function TasksPage() {
 
                         <td className="py-3 px-4">
                           <span
-                            className={`font-semibold block ${
-                              overdue ? 'text-rose-600' : 'text-slate-700'
-                            }`}
+                            className={`font-semibold block ${overdue ? 'text-rose-600' : 'text-slate-700'}`}
                           >
                             {formatDateSafe(task.deadline, 'dd MMM, HH:mm')}
                           </span>
@@ -373,13 +354,12 @@ export default function TasksPage() {
                             onChange={(e) =>
                               handleStatusChange(task._id, e.target.value as TaskStatus)
                             }
-                            className={`text-xs font-semibold px-2 py-1 rounded-lg border focus:outline-none ${
-                              task.status === 'Resolved'
-                                ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                                : task.status === 'In Progress'
+                            className={`text-xs font-semibold px-2 py-1 rounded-lg border focus:outline-none ${task.status === 'Resolved'
+                              ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                              : task.status === 'In Progress'
                                 ? 'bg-blue-50 text-blue-700 border-blue-200'
                                 : 'bg-amber-50 text-amber-700 border-amber-200'
-                            }`}
+                              }`}
                           >
                             <option value="Open">Open</option>
                             <option value="In Progress">In Progress</option>
@@ -480,7 +460,7 @@ export default function TasksPage() {
                   >
                     <option value="">-- Choose Employee --</option>
                     {employees.map((emp) => (
-                      <option key={emp.id} value={emp.id}>
+                      <option key={emp._id} value={emp._id}>
                         {emp.name} ({emp.department || emp.role})
                       </option>
                     ))}
