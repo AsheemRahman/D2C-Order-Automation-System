@@ -106,7 +106,7 @@ For quick evaluation, one-click demo login buttons are provided directly on the 
 ## 6. Setup & Installation Guide
 
 ### Prerequisites
-* Node.js v18+ (tested on Node.js v25)
+* Node.js
 * MongoDB database (MongoDB Atlas connection string or local MongoDB on `mongodb://127.0.0.1:27017/naturax_d2c`)
 
 ### 1. Backend Setup
