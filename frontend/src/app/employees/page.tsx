@@ -4,16 +4,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { AppLayout } from '../../components/layout/AppLayout';
 import { api } from '../../lib/api';
 import { useAuth } from '../../lib/auth-context';
-import {
-  Users,
-  AlertTriangle,
-  Clock,
-  CheckCircle2,
-  RefreshCw,
-  ArrowRightLeft,
-  X,
-  UserCheck,
-} from 'lucide-react';
+import { RefreshCw, ArrowRightLeft, X, } from 'lucide-react';
 import { toast } from 'sonner';
 
 interface WorkloadItem {
@@ -143,13 +134,12 @@ export default function EmployeesPage() {
                     </div>
                   </div>
                   <span
-                    className={`text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider ${
-                      item.activeTasks > 10
-                        ? 'bg-rose-100 text-rose-700'
-                        : item.activeTasks > 5
+                    className={`text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider ${item.activeTasks > 10
+                      ? 'bg-rose-100 text-rose-700'
+                      : item.activeTasks > 5
                         ? 'bg-amber-100 text-amber-700'
                         : 'bg-emerald-100 text-emerald-700'
-                    }`}
+                      }`}
                   >
                     {item.activeTasks} Active
                   </span>

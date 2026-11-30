@@ -128,7 +128,7 @@ export default function DashboardPage() {
               >
                 <option value="all">All Employees</option>
                 {employees.map((e) => (
-                  <option key={e.id} value={e.id}>
+                  <option key={e._id} value={e._id}>
                     {e.name} ({e.role})
                   </option>
                 ))}
