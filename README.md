@@ -75,29 +75,7 @@ flowchart TD
 
 ---
 
-## 4. Database Schema Design & Idempotency
-
-### MongoDB Collections
-
-1. **`users`**:
-   * Stores user credentials, hashed passwords (`bcrypt`), and role (`Admin`, `Manager`, `Employee`).
-2. **`orders`**:
-   * Fields: `orderId` (unique), `orderDate`, `customerName`, `phoneNumber`, `orderValue`, `paymentType` (`prepaid`/`cod`), `orderStatus` (`unconfirmed`, `confirmed`, `dispatched`, `delivered`, `failed_delivery`, `cancelled`), `dispatchDate`, `expectedDeliveryDate`, `deliveryAttemptDate`, `assignedEmployee`, `hasExceptions`, `dataCorrectionNeeded`.
-   * Indexes: `{ orderId: 1 }` (unique), `{ orderStatus: 1, orderDate: 1 }`.
-3. **`tasks`**:
-   * Represents follow-up exceptions requiring staff attention.
-   * Fields: `order`, `orderId`, `customerName`, `customerPhone`, `exceptionType`, `reason`, `priority`, `recommendedAction`, `assignedTo`, `assignedToName`, `deadline`, `status` (`Open`, `In Progress`, `Resolved`), `notes` array.
-   * **Idempotency Compound Index**: `{ orderId: 1, exceptionType: 1, status: 1 }`. Ensures that re-evaluating or re-uploading identical orders **never** creates duplicate open tasks!
-4. **`rulesettings`**:
-   * Configurable SLA thresholds: `unconfirmedHoursThreshold` (default: 2), `dispatchDelayHoursThreshold` (default: 24, adjustable to 12), `highValueThreshold` (default: 5000), and deadline SLA hours.
-5. **`importbatches`**:
-   * File audit records: `fileName`, `totalRows`, `validRows`, `invalidRows`, `errorSummary`, `uploadedByName`, `createdAt`.
-6. **`auditlogs`**:
-   * Immutable audit trail: `action`, `entityType`, `entityId`, `orderId`, `performedByName`, `performedByRole`, `details`, `previousValue`, `newValue`, `timestamp`.
-
----
-
-## 5. Automated Business Rules Engine
+## 4. Automated Business Rules Engine
 
 The Express backend evaluates 5 core business rules (+ missing data detection):
 
@@ -112,7 +90,7 @@ The Express backend evaluates 5 core business rules (+ missing data detection):
 
 ---
 
-## 6. Demo Credentials
+## 5. Demo Credentials
 
 For quick evaluation, one-click demo login buttons are provided directly on the Login page:
 
@@ -125,10 +103,10 @@ For quick evaluation, one-click demo login buttons are provided directly on the 
 
 ---
 
-## 7. Setup & Installation Guide
+## 6. Setup & Installation Guide
 
 ### Prerequisites
-* Node.js v18+ (tested on Node.js v25)
+* Node.js
 * MongoDB database (MongoDB Atlas connection string or local MongoDB on `mongodb://127.0.0.1:27017/naturax_d2c`)
 
 ### 1. Backend Setup
@@ -164,75 +142,9 @@ npm run dev
 
 ---
 
-## 8. Sample Datasets for Evaluation & Live Interview
 
-The `sample-data/` directory contains pre-generated datasets for demonstration:
 
-1. **`sample-data/120_orders_dataset.xlsx`** (and `.csv`):
-   * Comprehensive dataset of 120 realistic D2C orders with deliberate distributions of normal orders, unconfirmed orders, delayed dispatches, delayed shipments, failed deliveries (NDR), high-value orders, and incomplete records.
-2. **`sample-data/interview_challenge_with_errors.xlsx`**:
-   * Deliberately crafted error dataset containing:
-     * Missing mandatory Order ID
-     * Duplicate Order ID against existing database
-     * Invalid date format string
-     * Invalid phone number length (<10 digits)
-     * Invalid payment type (`crypto`)
-     * Invalid order status (`invalid_status`)
-
----
-
-## 9. Live Interview Challenge Walkthrough
-
-During your evaluation interview, execute the 5 live challenges effortlessly:
-
-### Challenge 1 & 2: Upload dataset with errors & demonstrate error detection
-1. Navigate to **Import Excel/CSV** (`/imports`).
-2. Drag and drop `sample-data/interview_challenge_with_errors.xlsx` or browse to select it.
-3. Click **Inspect & Preview Data**.
-4. The system parses the file without saving bad records:
-   * Displays exact counts (e.g. 2 Valid, 4 Invalid).
-   * Displays the **Validation Failures** table highlighting exact row numbers and human-readable error reasons (`Missing Order ID`, `Duplicate Order ID`, `Invalid Date format`, `Invalid Payment Type`).
-   * Only the valid rows can be imported upon clicking **Confirm & Import**.
-
-### Challenge 3: Change one business rule (e.g. reduce dispatch deadline from 24h to 12h)
-1. Log in as Admin or Manager.
-2. Navigate to **Rule Engine SLA** (`/settings`).
-4. Click **Set to 12 Hours** (or type `12` into the Dispatch Delay Threshold input).
-5. Click **Apply & Re-evaluate Orders**.
-6. The system immutably logs the change in the Audit Trail and triggers an automated re-evaluation across all existing orders in the database.
-7. A green confirmation banner immediately displays the number of new dispatch delay tasks generated!
-
-### Challenge 4: Prevent duplicate tasks when the same file is uploaded
-1. Re-upload or re-evaluate the same order dataset.
-2. In `backend/src/services/ruleEngine.service.ts`, before task insertion, the engine queries:
-   ```typescript
-   const existingActiveTask = await Task.findOne({
-     orderId: order.orderId,
-     exceptionType: ex.exceptionType,
-     status: { $in: ['Open', 'In Progress'] },
-   });
-   if (!existingActiveTask) {
-     // Create task
-   }
-   ```
-3. Because compound unique indexes and status checks exist on `{ orderId, exceptionType, status }`, existing open tasks are preserved rather than duplicated.
-
-### Challenge 5: Demonstrate reassigning an overdue task to another employee
-1. Navigate to **Follow-up Tasks** (`/tasks`).
-2. Click **Filter Overdue SLA** or locate an overdue task marked with a red **SLA Breached** badge.
-3. Click the **Reassign** user icon next to the employee's name.
-4. Select another employee (e.g. from *Priya Nair* to *Mohammed Faizal*) and click **Confirm Reassign**.
-5. The task assignee updates immediately.
-6. Navigate to **Audit Trail** (`/audit-logs`) to see the recorded event:
-   * Action: `TASK_REASSIGNED`
-   * Order ID: `NAT-XXXXX`
-   * Previous Value: `{ assignedToName: 'Priya Nair' }`
-   * New Value: `{ assignedToName: 'Mohammed Faizal' }`
-   * Performed By: Current logged-in user.
-
----
-
-## 10. Business Impact Analysis (Assignment Section 4)
+## 7. Business Impact Analysis (Assignment Section 4)
 
 ### 1. How the system reduces manual work
 In traditional D2C setups, support agents manually export order sheets from Shopify/WooCommerce, cross-reference them in Excel with courier tracking portals (Shiprocket, Delhivery, Bluedart), and manually notify colleagues over WhatsApp.  
@@ -262,18 +174,7 @@ In traditional D2C setups, support agents manually export order sheets from Shop
 
 ---
 
-## 11. Backend Automated Testing
-
-Run the automated test suite verifying all 5 business rules, SLA logic, and date parsing:
-```bash
-cd backend
-npm test
-```
-**Test Results:** 13/13 unit tests pass (100% test pass rate).
-
----
-
-## 12. REST API Documentation Summary
+## 8. REST API Documentation Summary
 
 | Method | Endpoint | Description | Role Required |
 |---|---|---|---|
