@@ -4,10 +4,7 @@ import { RuleConfig } from '../models/RuleConfig';
 import { getActiveRuleConfig, reevaluateAllOrders } from '../services/ruleEngine.service';
 import { logAuditEvent } from '../services/audit.service';
 
-export const getRuleConfiguration = async (
-  _req: AuthenticatedRequest,
-  res: Response
-): Promise<void> => {
+export const getRuleConfiguration = async (_req: AuthenticatedRequest,res: Response): Promise<void> => {
   try {
     const config = await getActiveRuleConfig();
     res.status(200).json({
@@ -19,10 +16,7 @@ export const getRuleConfiguration = async (
   }
 };
 
-export const updateRuleConfiguration = async (
-  req: AuthenticatedRequest,
-  res: Response
-): Promise<void> => {
+export const updateRuleConfiguration = async (req: AuthenticatedRequest,res: Response): Promise<void> => {
   try {
     const updates = req.body;
     let config = await RuleConfig.findOne();

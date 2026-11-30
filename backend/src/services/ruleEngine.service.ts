@@ -32,9 +32,7 @@ export const getActiveRuleConfig = async (): Promise<IRuleConfig> => {
 };
 
 // Find least-loaded employee or assigned employee
-export const pickAssignee = async (
-  orderEmployeeId?: any
-): Promise<{ id: any; name: string }> => {
+export const pickAssignee = async (orderEmployeeId?: any): Promise<{ id: any; name: string }> => {
   if (orderEmployeeId) {
     const employee = await User.findById(orderEmployeeId);
     if (employee && employee.isActive) {
@@ -70,10 +68,7 @@ export const pickAssignee = async (
   return { id: chosen._id, name: chosen.name };
 };
 
-export const evaluateOrderRules = async (
-  order: IOrder,
-  actingUser?: IUser | null
-): Promise<ITask[]> => {
+export const evaluateOrderRules = async (order: IOrder, actingUser?: IUser | null): Promise<ITask[]> => {
   const config = await getActiveRuleConfig();
   const now = new Date();
   const detectedExceptions: EvaluatedException[] = [];
@@ -262,10 +257,8 @@ export const evaluateOrderRules = async (
   return createdTasks;
 };
 
-// Re-evaluate all orders (useful when RuleConfig changes, e.g. 24h -> 12h for live interview challenge!)
-export const reevaluateAllOrders = async (
-  actingUser?: IUser | null
-): Promise<{ totalOrdersEvaluated: number; newExceptionsCount: number }> => {
+// Re-evaluate all orders
+export const reevaluateAllOrders = async (actingUser?: IUser | null): Promise<{ totalOrdersEvaluated: number; newExceptionsCount: number }> => {
   const orders = await Order.find();
   let totalNewExceptions = 0;
 
