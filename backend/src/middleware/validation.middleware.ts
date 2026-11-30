@@ -1,5 +1,7 @@
 import { Request, Response, NextFunction } from 'express';
 import { AnyZodObject, ZodError } from 'zod';
+import { STATUS_CODES } from "../constants/statusCode";
+
 
 export const validateRequest = (schema: AnyZodObject) => {
   return async (req: Request, res: Response, next: NextFunction): Promise<void> => {
@@ -12,7 +14,7 @@ export const validateRequest = (schema: AnyZodObject) => {
       next();
     } catch (error) {
       if (error instanceof ZodError) {
-        res.status(400).json({
+        res.status(STATUS_CODES.BAD_REQUEST).json({
           success: false,
           message: 'Validation failed',
           errors: error.errors.map((e) => ({

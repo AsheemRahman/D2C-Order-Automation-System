@@ -2,6 +2,8 @@ import { Request, Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
 import { ENV } from '../config/env';
 import { User, IUser, UserRole } from '../models/User';
+import { STATUS_CODES } from "../constants/statusCode";
+
 
 export interface AuthenticatedRequest extends Request {
   user?: IUser;
@@ -11,7 +13,7 @@ export const authenticate = async (req: AuthenticatedRequest, res: Response, nex
   try {
     const authHeader = req.headers.authorization;
     if (!authHeader || !authHeader.startsWith('Bearer ')) {
-      res.status(401).json({ success: false, message: 'Authentication required. No token provided.' });
+      res.status(STATUS_CODES.UNAUTHORIZED).json({ success: false, message: 'Authentication required. No token provided.' });
       return;
     }
 
@@ -20,26 +22,26 @@ export const authenticate = async (req: AuthenticatedRequest, res: Response, nex
 
     const user = await User.findById(decoded.id).select('-password');
     if (!user || !user.isActive) {
-      res.status(401).json({ success: false, message: 'User account is deactivated or not found.' });
+      res.status(STATUS_CODES.UNAUTHORIZED).json({ success: false, message: 'User account is deactivated or not found.' });
       return;
     }
 
     req.user = user;
     next();
   } catch (error: any) {
-    res.status(401).json({ success: false, message: 'Invalid or expired token.' });
+    res.status(STATUS_CODES.UNAUTHORIZED).json({ success: false, message: 'Invalid or expired token.' });
   }
 };
 
 export const requireRoles = (roles: UserRole[]) => {
   return (req: AuthenticatedRequest, res: Response, next: NextFunction): void => {
     if (!req.user) {
-      res.status(401).json({ success: false, message: 'Unauthorized. Please sign in.' });
+      res.status(STATUS_CODES.UNAUTHORIZED).json({ success: false, message: 'Unauthorized. Please sign in.' });
       return;
     }
 
     if (!roles.includes(req.user.role)) {
-      res.status(403).json({
+      res.status(STATUS_CODES.FORBIDDEN).json({
         success: false,
         message: `Forbidden. Role '${req.user.role}' lacks permissions for this action. Required: ${roles.join(', ')}`,
       });

@@ -3,16 +3,18 @@ import { AuthenticatedRequest } from '../middleware/auth.middleware';
 import { RuleConfig } from '../models/RuleConfig';
 import { getActiveRuleConfig, reevaluateAllOrders } from '../services/ruleEngine.service';
 import { logAuditEvent } from '../services/audit.service';
+import { STATUS_CODES } from "../constants/statusCode";
+
 
 export const getRuleConfiguration = async (_req: AuthenticatedRequest,res: Response): Promise<void> => {
   try {
     const config = await getActiveRuleConfig();
-    res.status(200).json({
+    res.status(STATUS_CODES.OK).json({
       success: true,
       data: config,
     });
   } catch (error: any) {
-    res.status(500).json({ success: false, message: error.message });
+    res.status(STATUS_CODES.INTERNAL_SERVER_ERROR).json({ success: false, message: error.message });
   }
 };
 
@@ -44,7 +46,7 @@ export const updateRuleConfiguration = async (req: AuthenticatedRequest,res: Res
     // Trigger re-evaluation of all existing orders under the new thresholds
     const reevaluation = await reevaluateAllOrders(req.user);
 
-    res.status(200).json({
+    res.status(STATUS_CODES.OK).json({
       success: true,
       message: `Rule configuration updated. Re-evaluated ${reevaluation.totalOrdersEvaluated} orders, generated ${reevaluation.newExceptionsCount} new exceptions.`,
       data: {
@@ -53,6 +55,6 @@ export const updateRuleConfiguration = async (req: AuthenticatedRequest,res: Res
       },
     });
   } catch (error: any) {
-    res.status(500).json({ success: false, message: error.message });
+    res.status(STATUS_CODES.INTERNAL_SERVER_ERROR).json({ success: false, message: error.message });
   }
 };

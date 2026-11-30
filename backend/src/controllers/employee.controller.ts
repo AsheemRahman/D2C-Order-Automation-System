@@ -3,6 +3,8 @@ import { AuthenticatedRequest } from '../middleware/auth.middleware';
 import { User } from '../models/User';
 import { Task } from '../models/Task';
 import { logAuditEvent } from '../services/audit.service';
+import { STATUS_CODES } from "../constants/statusCode";
+
 
 export const getEmployeesWorkload = async (_req: AuthenticatedRequest, res: Response): Promise<void> => {
   try {
@@ -46,9 +48,9 @@ export const getEmployeesWorkload = async (_req: AuthenticatedRequest, res: Resp
         };
       })
     );
-    res.status(200).json({ success: true, data: workloadData, });
+    res.status(STATUS_CODES.OK).json({ success: true, data: workloadData, });
   } catch (error: any) {
-    res.status(500).json({ success: false, message: error.message });
+    res.status(STATUS_CODES.INTERNAL_SERVER_ERROR).json({ success: false, message: error.message });
   }
 };
 
@@ -58,7 +60,7 @@ export const bulkReassignEmployeeTasks = async (req: AuthenticatedRequest,res: R
 
     const targetEmployee = await User.findById(toEmployeeId);
     if (!targetEmployee) {
-      res.status(404).json({ success: false, message: 'Target employee not found' });
+      res.status(STATUS_CODES.NOT_FOUND).json({ success: false, message: 'Target employee not found' });
       return;
     }
 
@@ -71,7 +73,7 @@ export const bulkReassignEmployeeTasks = async (req: AuthenticatedRequest,res: R
     } else if (fromEmployeeId) {
       query.assignedTo = fromEmployeeId;
     } else {
-      res.status(400).json({
+      res.status(STATUS_CODES.BAD_REQUEST).json({
         success: false,
         message: 'Must provide either specific taskIds or a source fromEmployeeId',
       });
@@ -102,12 +104,12 @@ export const bulkReassignEmployeeTasks = async (req: AuthenticatedRequest,res: R
       });
     }
 
-    res.status(200).json({
+    res.status(STATUS_CODES.OK).json({
       success: true,
       message: `Successfully reassigned ${tasksToReassign.length} tasks to ${targetEmployee.name}`,
       reassignedCount: tasksToReassign.length,
     });
   } catch (error: any) {
-    res.status(500).json({ success: false, message: error.message });
+    res.status(STATUS_CODES.INTERNAL_SERVER_ERROR).json({ success: false, message: error.message });
   }
 };

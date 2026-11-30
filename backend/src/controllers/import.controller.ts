@@ -4,6 +4,8 @@ import * as XLSX from 'xlsx';
 import { AuthenticatedRequest } from '../middleware/auth.middleware';
 import { parseFileBuffer, commitImport } from '../services/import.service';
 import { ImportBatch } from '../models/ImportBatch';
+import { STATUS_CODES } from "../constants/statusCode";
+
 
 // Configure multer memory storage
 const upload = multer({
@@ -30,17 +32,17 @@ export const uploadMiddleware = upload.single('file');
 export const previewImport = async (req: AuthenticatedRequest, res: Response): Promise<void> => {
   try {
     if (!req.file) {
-      res.status(400).json({ success: false, message: 'No file was uploaded.' });
+      res.status(STATUS_CODES.BAD_REQUEST).json({ success: false, message: 'No file was uploaded.' });
       return;
     }
 
     const preview = await parseFileBuffer(req.file.buffer, req.file.originalname);
-    res.status(200).json({
+    res.status(STATUS_CODES.OK).json({
       success: true,
       data: preview,
     });
   } catch (error: any) {
-    res.status(400).json({ success: false, message: error.message });
+    res.status(STATUS_CODES.BAD_REQUEST).json({ success: false, message: error.message });
   }
 };
 
@@ -48,35 +50,35 @@ export const confirmImport = async (req: AuthenticatedRequest, res: Response): P
   try {
     const { previewData } = req.body;
     if (!previewData || !previewData.validRows || previewData.validRows.length === 0) {
-      res.status(400).json({ success: false, message: 'Invalid or empty preview data provided.' });
+      res.status(STATUS_CODES.BAD_REQUEST).json({ success: false, message: 'Invalid or empty preview data provided.' });
       return;
     }
 
     if (!req.user) {
-      res.status(401).json({ success: false, message: 'Authentication required' });
+      res.status(STATUS_CODES.UNAUTHORIZED).json({ success: false, message: 'Authentication required' });
       return;
     }
 
     const result = await commitImport(previewData, req.user);
-    res.status(201).json({
+    res.status(STATUS_CODES.CREATED).json({
       success: true,
       message: `Successfully imported ${result.importedCount} orders. ${result.exceptionsGenerated} exceptions were flagged.`,
       data: result,
     });
   } catch (error: any) {
-    res.status(500).json({ success: false, message: error.message });
+    res.status(STATUS_CODES.INTERNAL_SERVER_ERROR).json({ success: false, message: error.message });
   }
 };
 
 export const getImportBatches = async (_req: AuthenticatedRequest, res: Response): Promise<void> => {
   try {
     const batches = await ImportBatch.find().sort({ createdAt: -1 }).limit(50);
-    res.status(200).json({
+    res.status(STATUS_CODES.OK).json({
       success: true,
       data: batches,
     });
   } catch (error: any) {
-    res.status(500).json({ success: false, message: error.message });
+    res.status(STATUS_CODES.INTERNAL_SERVER_ERROR).json({ success: false, message: error.message });
   }
 };
 
@@ -118,6 +120,6 @@ export const downloadSampleTemplate = async (_req: AuthenticatedRequest, res: Re
     res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
     res.send(buf);
   } catch (error: any) {
-    res.status(500).json({ success: false, message: error.message });
+    res.status(STATUS_CODES.INTERNAL_SERVER_ERROR).json({ success: false, message: error.message });
   }
 };

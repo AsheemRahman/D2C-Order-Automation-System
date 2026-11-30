@@ -4,6 +4,8 @@ import { User, IUser } from '../models/User';
 import { ENV } from '../config/env';
 import { AuthenticatedRequest } from '../middleware/auth.middleware';
 import { logAuditEvent } from '../services/audit.service';
+import { STATUS_CODES } from "../constants/statusCode";
+
 
 const generateToken = (user: IUser): string => {
   return jwt.sign(
@@ -24,18 +26,18 @@ export const login = async (req: AuthenticatedRequest, res: Response): Promise<v
 
     const user = await User.findOne({ email: email.toLowerCase() });
     if (!user) {
-      res.status(401).json({ success: false, message: 'Invalid email or password.' });
+      res.status(STATUS_CODES.UNAUTHORIZED).json({ success: false, message: 'Invalid email or password.' });
       return;
     }
 
     if (!user.isActive) {
-      res.status(403).json({ success: false, message: 'Your account has been deactivated.' });
+      res.status(STATUS_CODES.FORBIDDEN).json({ success: false, message: 'Your account has been deactivated.' });
       return;
     }
 
     const isMatch = await user.comparePassword(password);
     if (!isMatch) {
-      res.status(401).json({ success: false, message: 'Invalid email or password.' });
+      res.status(STATUS_CODES.UNAUTHORIZED).json({ success: false, message: 'Invalid email or password.' });
       return;
     }
 
@@ -49,7 +51,7 @@ export const login = async (req: AuthenticatedRequest, res: Response): Promise<v
       details: `User logged in from web portal`,
     });
 
-    res.status(200).json({
+    res.status(STATUS_CODES.OK).json({
       success: true,
       message: 'Login successful',
       data: {
@@ -65,18 +67,18 @@ export const login = async (req: AuthenticatedRequest, res: Response): Promise<v
       },
     });
   } catch (error: any) {
-    res.status(500).json({ success: false, message: error.message });
+    res.status(STATUS_CODES.INTERNAL_SERVER_ERROR).json({ success: false, message: error.message });
   }
 };
 
 export const getMe = async (req: AuthenticatedRequest, res: Response): Promise<void> => {
   try {
     if (!req.user) {
-      res.status(401).json({ success: false, message: 'Not authenticated' });
+      res.status(STATUS_CODES.UNAUTHORIZED).json({ success: false, message: 'Not authenticated' });
       return;
     }
 
-    res.status(200).json({
+    res.status(STATUS_CODES.OK).json({
       success: true,
       data: {
         id: req.user._id,
@@ -88,7 +90,7 @@ export const getMe = async (req: AuthenticatedRequest, res: Response): Promise<v
       },
     });
   } catch (error: any) {
-    res.status(500).json({ success: false, message: error.message });
+    res.status(STATUS_CODES.INTERNAL_SERVER_ERROR).json({ success: false, message: error.message });
   }
 };
 
@@ -98,11 +100,11 @@ export const getEmployees = async (_req: AuthenticatedRequest, res: Response): P
       .select('_id name email role department phone')
       .sort({ name: 1 });
 
-    res.status(200).json({
+    res.status(STATUS_CODES.OK).json({
       success: true,
       data: employees,
     });
   } catch (error: any) {
-    res.status(500).json({ success: false, message: error.message });
+    res.status(STATUS_CODES.INTERNAL_SERVER_ERROR).json({ success: false, message: error.message });
   }
 };

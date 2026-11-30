@@ -4,6 +4,8 @@ import { Order } from '../models/Order';
 import { Task } from '../models/Task';
 import { evaluateOrderRules } from '../services/ruleEngine.service';
 import { logAuditEvent } from '../services/audit.service';
+import { STATUS_CODES } from "../constants/statusCode";
+
 
 export const getOrders = async (req: AuthenticatedRequest, res: Response): Promise<void> => {
   try {
@@ -71,7 +73,7 @@ export const getOrders = async (req: AuthenticatedRequest, res: Response): Promi
       Order.countDocuments(query),
     ]);
 
-    res.status(200).json({
+    res.status(STATUS_CODES.OK).json({
       success: true,
       data: orders,
       pagination: {
@@ -82,7 +84,7 @@ export const getOrders = async (req: AuthenticatedRequest, res: Response): Promi
       },
     });
   } catch (error: any) {
-    res.status(500).json({ success: false, message: error.message });
+    res.status(STATUS_CODES.INTERNAL_SERVER_ERROR).json({ success: false, message: error.message });
   }
 };
 
@@ -95,13 +97,13 @@ export const getOrderById = async (req: AuthenticatedRequest, res: Response): Pr
     }).populate('assignedEmployee', 'name email role department');
 
     if (!order) {
-      res.status(404).json({ success: false, message: 'Order not found' });
+      res.status(STATUS_CODES.NOT_FOUND).json({ success: false, message: 'Order not found' });
       return;
     }
 
     const tasks = await Task.find({ orderId: order.orderId }).sort({ createdAt: -1 });
 
-    res.status(200).json({
+    res.status(STATUS_CODES.OK).json({
       success: true,
       data: {
         order,
@@ -109,7 +111,7 @@ export const getOrderById = async (req: AuthenticatedRequest, res: Response): Pr
       },
     });
   } catch (error: any) {
-    res.status(500).json({ success: false, message: error.message });
+    res.status(STATUS_CODES.INTERNAL_SERVER_ERROR).json({ success: false, message: error.message });
   }
 };
 
@@ -130,7 +132,7 @@ export const createOrder = async (req: AuthenticatedRequest, res: Response): Pro
 
     const existing = await Order.findOne({ orderId: orderId.toUpperCase().trim() });
     if (existing) {
-      res.status(400).json({ success: false, message: `Order ID ${orderId} already exists.` });
+      res.status(STATUS_CODES.BAD_REQUEST).json({ success: false, message: `Order ID ${orderId} already exists.` });
       return;
     }
 
@@ -161,13 +163,13 @@ export const createOrder = async (req: AuthenticatedRequest, res: Response): Pro
       newValue: newOrder.toObject(),
     });
 
-    res.status(201).json({
+    res.status(STATUS_CODES.CREATED).json({
       success: true,
       message: 'Order created successfully',
       data: newOrder,
     });
   } catch (error: any) {
-    res.status(500).json({ success: false, message: error.message });
+    res.status(STATUS_CODES.INTERNAL_SERVER_ERROR).json({ success: false, message: error.message });
   }
 };
 
@@ -181,7 +183,7 @@ export const updateOrder = async (req: AuthenticatedRequest, res: Response): Pro
     });
 
     if (!order) {
-      res.status(404).json({ success: false, message: 'Order not found' });
+      res.status(STATUS_CODES.NOT_FOUND).json({ success: false, message: 'Order not found' });
       return;
     }
 
@@ -244,12 +246,12 @@ export const updateOrder = async (req: AuthenticatedRequest, res: Response): Pro
       newValue: order.toObject(),
     });
 
-    res.status(200).json({
+    res.status(STATUS_CODES.OK).json({
       success: true,
       message: 'Order updated and rules re-evaluated',
       data: order,
     });
   } catch (error: any) {
-    res.status(500).json({ success: false, message: error.message });
+    res.status(STATUS_CODES.INTERNAL_SERVER_ERROR).json({ success: false, message: error.message });
   }
 };

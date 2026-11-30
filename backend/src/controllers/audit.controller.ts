@@ -1,6 +1,8 @@
 import { Response } from 'express';
 import { AuthenticatedRequest } from '../middleware/auth.middleware';
 import { AuditLog } from '../models/AuditLog';
+import { STATUS_CODES } from "../constants/statusCode";
+
 
 export const getAuditLogs = async (req: AuthenticatedRequest, res: Response): Promise<void> => {
   try {
@@ -53,7 +55,7 @@ export const getAuditLogs = async (req: AuthenticatedRequest, res: Response): Pr
       AuditLog.countDocuments(query),
     ]);
 
-    res.status(200).json({
+    res.status(STATUS_CODES.OK).json({
       success: true,
       data: logs,
       pagination: {
@@ -64,6 +66,6 @@ export const getAuditLogs = async (req: AuthenticatedRequest, res: Response): Pr
       },
     });
   } catch (error: any) {
-    res.status(500).json({ success: false, message: error.message });
+    res.status(STATUS_CODES.INTERNAL_SERVER_ERROR).json({ success: false, message: error.message });
   }
 };

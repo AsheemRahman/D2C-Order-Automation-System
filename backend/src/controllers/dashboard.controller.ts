@@ -3,6 +3,8 @@ import { AuthenticatedRequest } from '../middleware/auth.middleware';
 import { Order } from '../models/Order';
 import { Task } from '../models/Task';
 import { User } from '../models/User';
+import { STATUS_CODES } from "../constants/statusCode";
+
 
 export const getDashboardStats = async (req: AuthenticatedRequest, res: Response): Promise<void> => {
   try {
@@ -65,7 +67,7 @@ export const getDashboardStats = async (req: AuthenticatedRequest, res: Response
       }),
     ]);
 
-    res.status(200).json({
+    res.status(STATUS_CODES.OK).json({
       success: true,
       data: {
         totalOrders,
@@ -79,7 +81,7 @@ export const getDashboardStats = async (req: AuthenticatedRequest, res: Response
       },
     });
   } catch (error: any) {
-    res.status(500).json({ success: false, message: error.message });
+    res.status(STATUS_CODES.INTERNAL_SERVER_ERROR).json({ success: false, message: error.message });
   }
 };
 
@@ -174,7 +176,7 @@ export const getDashboardCharts = async (req: AuthenticatedRequest, res: Respons
       { $group: { _id: '$priority', count: { $sum: 1 } } },
     ]);
 
-    res.status(200).json({
+    res.status(STATUS_CODES.OK).json({
       success: true,
       data: {
         exceptionsByCategory: formattedCategories,
@@ -183,7 +185,7 @@ export const getDashboardCharts = async (req: AuthenticatedRequest, res: Respons
       },
     });
   } catch (error: any) {
-    res.status(500).json({ success: false, message: error.message });
+    res.status(STATUS_CODES.INTERNAL_SERVER_ERROR).json({ success: false, message: error.message });
   }
 };
 
@@ -197,11 +199,11 @@ export const getImmediateActionsQueue = async (_req: AuthenticatedRequest, res: 
       .limit(10)
       .populate('order');
 
-    res.status(200).json({
+    res.status(STATUS_CODES.OK).json({
       success: true,
       data: urgentTasks,
     });
   } catch (error: any) {
-    res.status(500).json({ success: false, message: error.message });
+    res.status(STATUS_CODES.INTERNAL_SERVER_ERROR).json({ success: false, message: error.message });
   }
 };

@@ -2,6 +2,8 @@ import { Response } from 'express';
 import { Parser } from 'json2csv';
 import { AuthenticatedRequest } from '../middleware/auth.middleware';
 import { Task } from '../models/Task';
+import { STATUS_CODES } from "../constants/statusCode";
+
 
 export const getDailyReport = async (req: AuthenticatedRequest, res: Response): Promise<void> => {
   try {
@@ -44,14 +46,14 @@ export const getDailyReport = async (req: AuthenticatedRequest, res: Response): 
       .populate('assignedTo', 'name email department')
       .sort({ createdAt: -1 });
 
-    res.status(200).json({
+    res.status(STATUS_CODES.OK).json({
       success: true,
       data: tasks,
       count: tasks.length,
       reportType,
     });
   } catch (error: any) {
-    res.status(500).json({ success: false, message: error.message });
+    res.status(STATUS_CODES.INTERNAL_SERVER_ERROR).json({ success: false, message: error.message });
   }
 };
 
@@ -138,8 +140,8 @@ export const exportReportCsv = async (req: AuthenticatedRequest, res: Response):
     const timestamp = new Date().toISOString().slice(0, 10);
     res.setHeader('Content-Type', 'text/csv');
     res.setHeader('Content-Disposition', `attachment; filename="exception_report_${reportType}_${timestamp}.csv"`);
-    res.status(200).send(csv);
+    res.status(STATUS_CODES.OK).send(csv);
   } catch (error: any) {
-    res.status(500).json({ success: false, message: error.message });
+    res.status(STATUS_CODES.INTERNAL_SERVER_ERROR).json({ success: false, message: error.message });
   }
 };

@@ -3,6 +3,8 @@ import { AuthenticatedRequest } from '../middleware/auth.middleware';
 import { Task, TaskStatus } from '../models/Task';
 import { User } from '../models/User';
 import { logAuditEvent } from '../services/audit.service';
+import { STATUS_CODES } from "../constants/statusCode";
+
 
 export const getTasks = async (req: AuthenticatedRequest, res: Response): Promise<void> => {
   try {
@@ -70,7 +72,7 @@ export const getTasks = async (req: AuthenticatedRequest, res: Response): Promis
       Task.countDocuments(query),
     ]);
 
-    res.status(200).json({
+    res.status(STATUS_CODES.OK).json({
       success: true,
       data: tasks,
       pagination: {
@@ -81,7 +83,7 @@ export const getTasks = async (req: AuthenticatedRequest, res: Response): Promis
       },
     });
   } catch (error: any) {
-    res.status(500).json({ success: false, message: error.message });
+    res.status(STATUS_CODES.INTERNAL_SERVER_ERROR).json({ success: false, message: error.message });
   }
 };
 
@@ -93,16 +95,16 @@ export const getTaskById = async (req: AuthenticatedRequest, res: Response): Pro
       .populate('assignedTo', 'name email role department');
 
     if (!task) {
-      res.status(404).json({ success: false, message: 'Task not found' });
+      res.status(STATUS_CODES.NOT_FOUND).json({ success: false, message: 'Task not found' });
       return;
     }
 
-    res.status(200).json({
+    res.status(STATUS_CODES.OK).json({
       success: true,
       data: task,
     });
   } catch (error: any) {
-    res.status(500).json({ success: false, message: error.message });
+    res.status(STATUS_CODES.INTERNAL_SERVER_ERROR).json({ success: false, message: error.message });
   }
 };
 
@@ -113,13 +115,13 @@ export const reassignTask = async (req: AuthenticatedRequest, res: Response): Pr
 
     const task = await Task.findById(id);
     if (!task) {
-      res.status(404).json({ success: false, message: 'Task not found' });
+      res.status(STATUS_CODES.NOT_FOUND).json({ success: false, message: 'Task not found' });
       return;
     }
 
     const employee = await User.findById(employeeId);
     if (!employee) {
-      res.status(404).json({ success: false, message: 'Target employee not found' });
+      res.status(STATUS_CODES.NOT_FOUND).json({ success: false, message: 'Target employee not found' });
       return;
     }
 
@@ -150,13 +152,13 @@ export const reassignTask = async (req: AuthenticatedRequest, res: Response): Pr
       newValue: { assignedTo: employee._id, assignedToName: employee.name },
     });
 
-    res.status(200).json({
+    res.status(STATUS_CODES.OK).json({
       success: true,
       message: `Task reassigned to ${employee.name}`,
       data: task,
     });
   } catch (error: any) {
-    res.status(500).json({ success: false, message: error.message });
+    res.status(STATUS_CODES.INTERNAL_SERVER_ERROR).json({ success: false, message: error.message });
   }
 };
 
@@ -167,7 +169,7 @@ export const updateTaskStatus = async (req: AuthenticatedRequest, res: Response)
 
     const task = await Task.findById(id);
     if (!task) {
-      res.status(404).json({ success: false, message: 'Task not found' });
+      res.status(STATUS_CODES.NOT_FOUND).json({ success: false, message: 'Task not found' });
       return;
     }
 
@@ -209,13 +211,13 @@ export const updateTaskStatus = async (req: AuthenticatedRequest, res: Response)
       newValue: { status },
     });
 
-    res.status(200).json({
+    res.status(STATUS_CODES.OK).json({
       success: true,
       message: `Task status updated to ${status}`,
       data: task,
     });
   } catch (error: any) {
-    res.status(500).json({ success: false, message: error.message });
+    res.status(STATUS_CODES.INTERNAL_SERVER_ERROR).json({ success: false, message: error.message });
   }
 };
 
@@ -225,13 +227,13 @@ export const addTaskNote = async (req: AuthenticatedRequest, res: Response): Pro
     const { message } = req.body;
 
     if (!message || !message.trim()) {
-      res.status(400).json({ success: false, message: 'Note message cannot be empty' });
+      res.status(STATUS_CODES.BAD_REQUEST).json({ success: false, message: 'Note message cannot be empty' });
       return;
     }
 
     const task = await Task.findById(id);
     if (!task) {
-      res.status(404).json({ success: false, message: 'Task not found' });
+      res.status(STATUS_CODES.NOT_FOUND).json({ success: false, message: 'Task not found' });
       return;
     }
 
@@ -254,12 +256,12 @@ export const addTaskNote = async (req: AuthenticatedRequest, res: Response): Pro
       details: `Added internal note to task ${task._id} (Order ${task.orderId}): "${message.trim()}"`,
     });
 
-    res.status(200).json({
+    res.status(STATUS_CODES.OK).json({
       success: true,
       message: 'Note added successfully',
       data: task,
     });
   } catch (error: any) {
-    res.status(500).json({ success: false, message: error.message });
+    res.status(STATUS_CODES.INTERNAL_SERVER_ERROR).json({ success: false, message: error.message });
   }
 };
